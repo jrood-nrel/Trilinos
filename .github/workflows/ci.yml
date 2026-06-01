@@ -91,6 +91,8 @@ jobs:
       - name: Run build and test driver script
         shell: bash -l {0}
         working-directory: /home/Trilinos/build
+        env:
+          _INPUT_EXTRA_ARGS: ${{ inputs.extra-pr-driver-args }}
         run: |
           # python is python3 hackery
           pwd
@@ -137,9 +139,9 @@ jobs:
             skip_create_packageenabels=""
           fi
 
-          if [ -n "${{ inputs.extra-pr-driver-args }}" ]
+          if [ -n "$_INPUT_EXTRA_ARGS" ]
           then
-            extra_pr_driver_args="${{ inputs.extra-pr-driver-args }}"
+            extra_pr_driver_args="$_INPUT_EXTRA_ARGS"
           else
             extra_pr_driver_args=""
           fi
@@ -163,7 +165,7 @@ jobs:
             ${max_cores_allowed} \
             ${slots_per_gpu} \
             ${skip_create_packageenables} \
-            "${extra_pr_driver_args}"
+            ${extra_pr_driver_args}
       - name: Filtered build error logs
         if: success() || failure()
         shell: bash -l {0}
